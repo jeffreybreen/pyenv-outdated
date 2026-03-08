@@ -40,7 +40,7 @@ Done. You may want to uninstall old versions with:
 ### With Git
 
 ```sh
-git clone https://github.com/JeffreyBreen/pyenv-outdated.git $(pyenv root)/plugins/pyenv-outdated
+git clone https://github.com/jeffreybreen/pyenv-outdated.git $(pyenv root)/plugins/pyenv-outdated
 ```
 
 ### With Homebrew
