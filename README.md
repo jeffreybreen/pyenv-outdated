@@ -27,7 +27,12 @@ The following upgrades are available:
 Proceed with upgrades? [y/N] y
 
 Installing 3.10.20...
+[...]
 Installing 3.11.15...
+[...]
+Done. You may want to uninstall old versions with:
+  pyenv uninstall 3.10.19
+  pyenv uninstall 3.11.14
 ```
 
 ## Installation
