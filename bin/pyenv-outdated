@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+#
+# pyenv-outdated - show installed Python versions that are behind the latest patch release
+#
+
+set -euo pipefail
+
+if ! command -v pyenv &>/dev/null; then
+  echo "Error: pyenv is not installed or not in PATH" >&2
+  exit 1
+fi
+
+# Get all installed versions (only standard CPython: 3.x.y)
+installed=$(pyenv versions --bare | grep -E '^3\.[0-9]+\.[0-9]+$' | sort -V)
+
+# Get all available versions (only standard CPython: 3.x.y, skip dev/alpha/beta/rc/t)
+available=$(pyenv install --list | sed 's/^ *//' | grep -E '^3\.[0-9]+\.[0-9]+$' | sort -V)
+
+# Extract unique minor series from installed versions (e.g., 3.10, 3.11)
+minors=$(echo "$installed" | sed 's/\.[0-9]*$//' | sort -uV)
+
+outdated=0
+
+for minor in $minors; do
+  latest_installed=$(echo "$installed" | grep "^${minor}\." | tail -1)
+  latest_available=$(echo "$available" | grep "^${minor}\." | tail -1)
+
+  if [ -z "$latest_available" ]; then
+    continue
+  fi
+
+  if [ "$latest_installed" != "$latest_available" ]; then
+    echo "${latest_installed} -> ${latest_available}"
+    outdated=1
+  fi
+done
+
+if [ "$outdated" -eq 0 ]; then
+  echo "All installed Python versions are up to date."
+fi

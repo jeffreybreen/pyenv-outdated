@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+#
+# pyenv-upgrade - upgrade installed Python versions to the latest patch release
+#
+
+set -euo pipefail
+
+if ! command -v pyenv &>/dev/null; then
+  echo "Error: pyenv is not installed or not in PATH" >&2
+  exit 1
+fi
+
+installed=$(pyenv versions --bare | grep -E '^3\.[0-9]+\.[0-9]+$' | sort -V)
+available=$(pyenv install --list | sed 's/^ *//' | grep -E '^3\.[0-9]+\.[0-9]+$' | sort -V)
+minors=$(echo "$installed" | sed 's/\.[0-9]*$//' | sort -uV)
+
+upgrades=()
+
+for minor in $minors; do
+  latest_installed=$(echo "$installed" | grep "^${minor}\." | tail -1)
+  latest_available=$(echo "$available" | grep "^${minor}\." | tail -1)
+
+  if [ -z "$latest_available" ]; then
+    continue
+  fi
+
+  if [ "$latest_installed" != "$latest_available" ]; then
+    upgrades+=("${latest_installed}:${latest_available}")
+  fi
+done
+
+if [ ${#upgrades[@]} -eq 0 ]; then
+  echo "All installed Python versions are up to date."
+  exit 0
+fi
+
+echo "The following upgrades are available:"
+for entry in "${upgrades[@]}"; do
+  echo "  ${entry%%:*} -> ${entry##*:}"
+done
+echo ""
+
+read -p "Proceed with upgrades? [y/N] " answer
+if [[ ! "$answer" =~ ^[Yy] ]]; then
+  echo "Cancelled."
+  exit 0
+fi
+
+for entry in "${upgrades[@]}"; do
+  old="${entry%%:*}"
+  new="${entry##*:}"
+  echo ""
+  echo "Installing ${new}..."
+  pyenv install "$new"
+done
+
+echo ""
+echo "Done. You may want to uninstall old versions with:"
+for entry in "${upgrades[@]}"; do
+  echo "  pyenv uninstall ${entry%%:*}"
+done
